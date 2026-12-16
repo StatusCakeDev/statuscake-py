@@ -10,7 +10,11 @@ readme = "README.rst"
 license = "MIT"
 license-files = ["LICENSE.txt"]
 authors = [{ name = "StatusCake", email = "support@statuscake.com" }]
-keywords = ["python", "sdk", "statuscake"]
+keywords = [
+    "python",
+    "sdk",
+    "statuscake",
+]
 requires-python = ">=3.9"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -50,6 +54,10 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["statuscake"]
 
+# Without a list, everything that Git does not ignore is published.
+[tool.hatch.build.targets.sdist]
+include = ["/statuscake", "/tests"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
@@ -58,11 +66,12 @@ addopts = "-ra --strict-markers"
 target-version = "py39"
 # Ruff has no way of turning the limit off. This is the largest it accepts.
 line-length = 320
-# Only the files written by hand in the templates are linted. The rest is code
-# produced by the generator.
-extend-exclude = [
-    "statuscake/api",
-    "statuscake/models",
+
+# It is not formatted, which would rewrite it each time the SDK is generated.
+[tool.ruff.format]
+exclude = [
+    "statuscake/api/**",
+    "statuscake/models/**",
     "statuscake/__init__.py",
     "statuscake/api_client.py",
     "statuscake/api_response.py",
@@ -75,13 +84,20 @@ extend-exclude = [
 select = ["E", "F", "I", "B"]
 ignore = ["E501"]
 
+# Code produced by the generator is linted, except for the rules that it breaks.
+[tool.ruff.lint.per-file-ignores]
+"statuscake/api/**" = ["I001", "F401", "F811", "B009", "B904"]
+"statuscake/models/**" = ["I001", "F401", "F811", "B009", "B904"]
+"statuscake/__init__.py" = ["I001", "F401", "F811", "B009", "B904"]
+"statuscake/api_client.py" = ["I001", "F401", "F811", "B009", "B904"]
+"statuscake/api_response.py" = ["I001", "F401", "F811", "B009", "B904"]
+"statuscake/configuration.py" = ["I001", "F401", "F811", "B009", "B904"]
+"statuscake/exceptions.py" = ["I001", "F401", "F811", "B009", "B904"]
+"statuscake/rest.py" = ["I001", "F401", "F811", "B009", "B904"]
+
 [tool.mypy]
 files = ["statuscake", "tests"]
 warn_unused_configs = true
 warn_redundant_casts = true
 strict_equality = true
 check_untyped_defs = true
-
-[[tool.mypy.overrides]]
-module = ["statuscake.api.*", "statuscake.models.*", "statuscake.api_client", "statuscake.rest", "statuscake.configuration", "statuscake.exceptions"]
-ignore_errors = true
